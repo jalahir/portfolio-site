@@ -32,13 +32,14 @@
     if (b.tagName === "A") { b.href = item.url; b.target = "_blank"; b.rel = "noopener"; } else b.type = "button";
     b.className = "tile" + (item.pendente ? " tile--pendente" : "");
     b.dataset.i = String(i);
+    b.draggable = false;
     if (copia) b.tabIndex = -1;
     const capa = document.createElement("span");
     capa.className = "tile-capa";
     capa.style.setProperty("--i", String(i % 8));
     if (item.image) {
       const img = document.createElement("img");
-      img.src = item.image; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.src = item.image; img.alt = ""; img.draggable = false; img.loading = "lazy"; img.decoding = "async";
       capa.append(img);
     } else {
       const s = document.createElement("span");
@@ -156,7 +157,7 @@
   janela.addEventListener("pointerdown", (e) => {
     ignorarClique = false;
     if (!e.isPrimary || e.button !== 0) return;
-    if (estatico && e.pointerType === "touch") return; // native scrolling
+    if (e.pointerType === "touch") return; // handled by the touch events below
     clearTimeout(tRepouso);
     momento = 0;
     pressao = { id: e.pointerId, inicio: e.clientX, x: e.clientX, t: e.timeStamp, v: 0 };
@@ -191,6 +192,55 @@
       if (Math.abs(a.v) > 0.05) dir = a.v > 0 ? 1 : -1;
     }
   };
+  /* Touch has its own path: phones cancel pointer events for long presses and scrolling. */
+  let toque = null, tocando = false;
+  const acharToque = (lista) => [...lista].find((t) => toque && t.identifier === toque.id);
+  const fimToque = (solto) => {
+    const t = toque;
+    toque = null; tocando = false;
+    if (!t || !t.ativo) return;
+    raiz.classList.remove("arrastando");
+    arrasto = null;
+    ignorarClique = solto;
+    if (solto && performance.now() - t.t < 80) {
+      momento = clamp(t.v * 16.7, -28, 28);
+      if (Math.abs(t.v) > 0.05) dir = t.v > 0 ? 1 : -1;
+    }
+  };
+  janela.addEventListener("touchstart", (e) => {
+    ignorarClique = false;
+    if (e.touches.length > 1) { fimToque(false); return; } // leave pinch zoom alone
+    tocando = true;
+    if (estatico) return; // native scrolling
+    const p = e.touches[0];
+    momento = 0;
+    toque = { id: p.identifier, x0: p.clientX, y0: p.clientY, x: p.clientX, t: performance.now(), v: 0, ativo: false };
+  }, { passive: true });
+  janela.addEventListener("touchmove", (e) => {
+    const p = acharToque(e.touches);
+    if (!p) return;
+    if (!toque.ativo) {
+      const ax = Math.abs(p.clientX - toque.x0), ay = Math.abs(p.clientY - toque.y0);
+      if (Math.max(ax, ay) < LIMIAR) return;
+      if (ay > ax) { toque = null; return; } // vertical: the page scrolls
+      toque.ativo = true;
+      arrasto = toque; // pauses the drift
+      if (raiz.contains(document.activeElement)) document.activeElement.blur();
+      fechar();
+      pausado = false;
+      raiz.classList.add("arrastando");
+    }
+    if (e.cancelable) e.preventDefault();
+    const agora = performance.now(), dx = p.clientX - toque.x, dt = Math.max(1, agora - toque.t);
+    mover(dx);
+    toque.v = toque.v * 0.6 + (dx / dt) * 0.4;
+    toque.x = p.clientX; toque.t = agora;
+  }, { passive: false });
+  addEventListener("touchend", (e) => { if (!e.touches.length || (toque && !acharToque(e.touches))) fimToque(true); });
+  addEventListener("touchcancel", () => fimToque(false));
+  // A long press must not open the link menu and end the drag. Right-click still works.
+  janela.addEventListener("contextmenu", (e) => { if (tocando || e.pointerType === "touch") e.preventDefault(); });
+
   addEventListener("pointerup", soltar);
   addEventListener("pointercancel", soltar);
   // Runs before the card's own handler, so a drag never opens a link or preview.
