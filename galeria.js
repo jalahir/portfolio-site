@@ -1,0 +1,212 @@
+/*  Project gallery strip
+    - Thumbnails drift sideways in a loop; sweeping the mouse pushes the strip that way.
+    - Resting on a thumbnail pauses the strip and opens a large preview (video if provided).
+    - A quick sweep, leaving the strip, or scrolling the page closes it. Touch: tap to open.
+    - Keyboard: Tab/arrow keys move between projects; focus opens the preview; Esc closes.  */
+(() => {
+  "use strict";
+  const S = window.SITE || {};
+  const raiz = document.querySelector("[data-galeria]");
+  if (!raiz) return;
+  const janela = raiz.querySelector(".galeria-janela");
+  const trilho = raiz.querySelector(".galeria-trilho");
+  const preview = raiz.querySelector(".galeria-preview");
+  const pMidia = preview.querySelector(".galeria-preview-midia");
+  const pTipo = preview.querySelector(".projeto-tipo");
+  const pTitulo = preview.querySelector(".galeria-preview-titulo");
+  const pResumo = preview.querySelector(".galeria-preview-resumo");
+  const estatico = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const reais = (Array.isArray(S.projects) ? S.projects : []).filter((p) => p && p.title);
+  const itens = reais.length ? reais : Array.from({ length: 6 }, (_, i) => ({
+    title: "Project name", type: "Project type",
+    summary: "One or two sentences on what you made and who it was for.", pendente: true, _n: i,
+  }));
+
+  /* Build tiles (a second, hidden copy makes the loop seamless) */
+  const criarTile = (item, i, copia) => {
+    const li = document.createElement("li");
+    if (copia) li.setAttribute("aria-hidden", "true");
+    const b = document.createElement(item.url && !item.pendente ? "a" : "button");
+    if (b.tagName === "A") { b.href = item.url; b.target = "_blank"; b.rel = "noopener"; } else b.type = "button";
+    b.className = "tile" + (item.pendente ? " tile--pendente" : "");
+    b.dataset.i = String(i);
+    if (copia) b.tabIndex = -1;
+    const capa = document.createElement("span");
+    capa.className = "tile-capa";
+    capa.style.setProperty("--i", String(i % 8));
+    if (item.image) {
+      const img = document.createElement("img");
+      img.src = item.image; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      capa.append(img);
+    } else {
+      const s = document.createElement("span");
+      s.className = "capa--" + "abc"[i % 3];
+      capa.append(s);
+    }
+    const texto = document.createElement("span");
+    texto.className = "tile-texto";
+    texto.innerHTML = `<span class="projeto-tipo"></span><span class="tile-titulo"></span><span class="sr"></span>`;
+    texto.children[0].textContent = item.type || "";
+    texto.children[1].textContent = item.title;
+    texto.children[2].textContent = item.summary ? `. ${item.summary}` : "";
+    b.append(capa, texto);
+    li.append(b);
+    return li;
+  };
+  itens.forEach((it, i) => trilho.append(criarTile(it, i, false)));
+  if (!estatico) itens.forEach((it, i) => trilho.append(criarTile(it, i, true)));
+  const tilesReais = [...trilho.querySelectorAll("li:not([aria-hidden]) .tile")];
+
+  /* Reveal (wipe-up) when the strip scrolls into view */
+  new IntersectionObserver((es, io) => es.forEach((e) => {
+    if (e.isIntersecting) { raiz.classList.add("visto"); io.disconnect(); }
+  }), { threshold: 0.2 }).observe(raiz);
+
+  /* Preview */
+  let aberto = null, yAbertura = 0, video = null;
+  function abrir(tile) {
+    const item = itens[Number(tile.dataset.i)];
+    if (aberto === tile) return;
+    aberto = tile;
+    pausado = true;
+    yAbertura = scrollY;
+    pMidia.textContent = "";
+    if (video) { video.pause(); video = null; }
+    if (item.video) {
+      video = document.createElement("video");
+      Object.assign(video, { src: item.video, muted: true, loop: true, playsInline: true, autoplay: true });
+      if (item.image) video.poster = item.image;
+      pMidia.append(video);
+      video.play().catch(() => {});
+    } else if (item.image) {
+      const img = document.createElement("img"); img.src = item.image; img.alt = "";
+      pMidia.append(img);
+    } else {
+      const v = document.createElement("div");
+      v.className = "preview-vazio capa--" + "abc"[Number(tile.dataset.i) % 3];
+      v.textContent = item.pendente ? "Project preview" : "";
+      pMidia.append(v);
+    }
+    pTipo.textContent = item.type || "";
+    pTitulo.textContent = item.title;
+    pResumo.textContent = item.summary || "";
+    // Grow out of the hovered thumbnail, clamped inside the strip.
+    const rr = raiz.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    const largura = preview.offsetWidth || Math.min(640, innerWidth * 0.88);
+    const meio = clamp(tr.left + tr.width / 2 - rr.left, largura / 2 + 8, rr.width - largura / 2 - 8);
+    preview.style.left = `${meio}px`;
+    preview.style.top = `${tr.top + tr.height / 2 - rr.top}px`;
+    preview.classList.add("aberto");
+  }
+  function fechar() {
+    if (!aberto) return;
+    aberto = null;
+    preview.classList.remove("aberto");
+    if (video) { video.pause(); }
+    if (!raiz.contains(document.activeElement)) pausado = false;
+    clearTimeout(tRepouso);
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* Motion */
+  let x = 0, dir = -1, momento = 0, pausado = false, visivel = true, metade = 0, ultimo = 0, raf = 0;
+  const VEL = 0.035; // px per ms
+  const medir = () => {
+    const segunda = trilho.querySelector("li[aria-hidden]");
+    metade = segunda ? segunda.offsetLeft - trilho.firstElementChild.offsetLeft : 0;
+  };
+  function quadro(t) {
+    raf = 0;
+    if (!visivel) return;
+    const dt = Math.min(48, ultimo ? t - ultimo : 16.7); ultimo = t;
+    const f = dt / 16.7;
+    if (!pausado) x += dir * VEL * dt + momento * f;
+    momento *= Math.pow(0.92, f);
+    if (metade > 0) { while (x <= -metade) x += metade; while (x > 0) x -= metade; }
+    trilho.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    raf = requestAnimationFrame(quadro);
+  }
+  const pedir = () => { if (!raf && visivel && !estatico) raf = requestAnimationFrame(quadro); };
+
+  if (estatico) {
+    raiz.classList.add("galeria--estatica");
+  } else {
+    medir();
+    addEventListener("resize", medir);
+    addEventListener("load", medir);
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; ultimo = 0; pedir(); }).observe(raiz);
+    document.addEventListener("visibilitychange", () => { visivel = !document.hidden; ultimo = 0; pedir(); });
+    pedir();
+  }
+
+  /* Mouse: sweep pushes the strip; rest opens the preview */
+  let tRepouso = 0, ultimoMov = 0;
+  janela.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const agora = performance.now();
+    const dt = Math.max(1, agora - (ultimoMov || agora - 16)); ultimoMov = agora;
+    const velocidade = Math.abs(e.movementX) / dt; // px/ms
+    if (!estatico && Math.abs(e.movementX) > 1) {
+      momento = clamp(momento + e.movementX * 0.22, -28, 28);
+      dir = e.movementX > 0 ? 1 : -1;
+    }
+    if (velocidade > 1.1) { fechar(); pausado = false; }
+    clearTimeout(tRepouso);
+    const tile = e.target.closest(".tile");
+    if (!tile) return;
+    if (aberto && aberto !== tile && velocidade < 0.5) { abrir(tile); return; }
+    tRepouso = setTimeout(() => abrir(tile), 280);
+  });
+  janela.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(tRepouso); fechar(); pausado = false;
+  });
+
+  /* Touch: tap opens; tap the same project again to follow its link */
+  trilho.addEventListener("click", (e) => {
+    const tile = e.target.closest(".tile");
+    if (!tile) return;
+    const porToque = e.pointerType ? e.pointerType !== "mouse" : matchMedia("(hover: none)").matches;
+    if (porToque) {
+      if (aberto === tile && tile.tagName === "A") return; // second tap: follow link
+      e.preventDefault();
+      abrir(tile);
+    }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (aberto && e.pointerType !== "mouse" && !e.target.closest(".tile")) { fechar(); pausado = false; }
+  });
+  addEventListener("scroll", () => {
+    if (aberto && Math.abs(scrollY - yAbertura) > 24 && !raiz.contains(document.activeElement)) { fechar(); pausado = false; }
+  }, { passive: true });
+
+  /* Keyboard */
+  raiz.addEventListener("focusin", (e) => {
+    const tile = e.target.closest(".tile");
+    if (!tile) return;
+    pausado = true;
+    // Bring the focused tile fully into view.
+    const jr = janela.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    if (!estatico) {
+      if (tr.left < jr.left + 16) x += jr.left + 16 - tr.left;
+      else if (tr.right > jr.right - 16) x -= tr.right - (jr.right - 16);
+      if (x > 0) x = Math.min(x, 0);
+      trilho.style.transform = `translate3d(${x}px,0,0)`;
+    }
+    requestAnimationFrame(() => abrir(tile));
+  });
+  raiz.addEventListener("focusout", (e) => {
+    if (!raiz.contains(e.relatedTarget)) { fechar(); pausado = false; }
+  });
+  raiz.addEventListener("keydown", (e) => {
+    const atual = tilesReais.indexOf(document.activeElement);
+    if (e.key === "Escape") { fechar(); return; }
+    if (atual < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prox = tilesReais[(atual + (e.key === "ArrowRight" ? 1 : -1) + tilesReais.length) % tilesReais.length];
+      prox.focus();
+    }
+  });
+})();

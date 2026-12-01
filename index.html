@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Josh Alahira — Designer &amp; Developer</title>
+  <meta name="description" content="Josh Alahira designs and builds websites and digital experiences. Based in Toledo, Ohio, available for remote collaboration.">
+  <!-- Private preview: keep out of search engines until public launch is approved. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080B26">
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+  <link rel="preload" as="image" href="assets/img/avatar.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topo">
+    <a class="marca" href="#inicio" aria-label="Josh Alahira, back to top">
+      <img src="assets/logo-mark.svg" alt="" width="34" height="34">
+      <span class="marca-texto">Josh Alahira</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="menu-btn-linhas" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav id="nav" class="nav" aria-label="Main">
+      <a class="link" href="#sobre">About</a>
+      <a class="link" href="#servicos">Services</a>
+      <a class="link" href="#projetos">Work</a>
+      <a href="#contato" class="nav-cta">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 00–03 · One giant particle figure runs behind Home, About, Services and Skills -->
+    <div class="cena">
+      <div class="cena-fundo">
+        <!-- Still image: shown with reduced motion / no JS, and used to size the particle figure -->
+        <img class="hero-avatar" src="assets/img/avatar.webp" width="471" height="1418"
+             alt="Illustrated avatar of Josh: cap, glasses, beard, purple hoodie, backpack and sneakers">
+        <canvas class="particulas" aria-hidden="true"></canvas>
+      </div>
+
+    <!-- 00 · Home -->
+    <section id="inicio" class="hero">
+      <div class="hero-palco">
+        <h1 class="hero-nome" data-letras>Josh Alahira</h1>
+
+        <div class="hero-intro">
+          <p class="rotulo">Hello, I'm Josh</p>
+          <p class="tagline" data-linhas>Thoughtfully designed. <span class="grad">Built to work.</span></p>
+          <div class="acoes">
+            <a class="btn btn--cheio" href="#projetos">See my work</a>
+            <a class="btn btn--linha" href="#contato">Get in touch</a>
+          </div>
+        </div>
+
+        <ul class="hero-papeis" aria-label="At a glance">
+          <li>Designer &amp; Developer</li>
+          <li>UI/UX · Web design · Front-end</li>
+          <li>Toledo, Ohio · Remote</li>
+        </ul>
+        <p class="hero-dica" aria-hidden="true"><span>Scroll</span></p>
+      </div>
+    </section>
+
+    <!-- 01 · About -->
+    <section id="sobre" class="secao secao--duas">
+      <div class="painel revelar">
+        <p class="num">01</p>
+        <h2 data-letras>About me</h2>
+        <p class="lead" data-linhas>I bring design and development together to create clear, useful, and memorable digital experiences.</p>
+        <p data-linhas>Because I design and build, the layout you approve is the one that ships. Decisions about spacing, type and motion are made with the code in mind, and the code is written to keep those decisions intact on every screen size.</p>
+      </div>
+      <dl class="fatos painel revelar">
+        <div><dt>Based in</dt><dd>Toledo, Ohio</dd></div>
+        <div><dt>Works with</dt><dd>Clients, employers and collaborators. Available for remote work.</dd></div>
+        <div><dt>Focus</dt><dd>Interface design and front-end development</dd></div>
+      </dl>
+    </section>
+
+    <!-- 02 · Services -->
+    <section id="servicos" class="secao">
+      <div class="secao-cabeca">
+        <p class="num">02</p>
+        <h2 data-letras>Design &amp; development services</h2>
+      </div>
+      <ol class="servicos">
+        <li class="card card--largo revelar">
+          <span class="card-num">01</span>
+          <h3>UI/UX design</h3>
+          <p>Screens and flows planned around how people actually use them, from rough wireframes to a finished interface.</p>
+        </li>
+        <li class="card revelar">
+          <span class="card-num">02</span>
+          <h3>Website design</h3>
+          <p>Layout, type and color that fit your brand and make the next step on each page obvious.</p>
+        </li>
+        <li class="card revelar">
+          <span class="card-num">03</span>
+          <h3>Responsive web development</h3>
+          <p>Sites coded to work on phones, tablets and desktops, with markup that is easy to maintain.</p>
+        </li>
+        <li class="card revelar">
+          <span class="card-num">04</span>
+          <h3>Interactive prototypes</h3>
+          <p>Clickable prototypes so an idea can be tested and adjusted before it is built.</p>
+        </li>
+        <li class="card revelar">
+          <span class="card-num">05</span>
+          <h3>Website improvements</h3>
+          <p>Focused fixes for an existing site: confusing navigation, layouts that break on mobile, hard-to-read pages.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 03 · Skills & Tools — PENDING: replace placeholders with your real list -->
+    <section id="habilidades" class="secao">
+      <div class="secao-cabeca">
+        <p class="num">03</p>
+        <h2 data-letras>Skills &amp; tools</h2>
+      </div>
+      <div class="ferramentas">
+        <div class="painel revelar">
+          <h3>Design</h3>
+          <ul class="chips">
+            <li class="chip chip--pendente">Add design skill</li>
+            <li class="chip chip--pendente">Add design tool</li>
+            <li class="chip chip--pendente">Add design tool</li>
+          </ul>
+        </div>
+        <div class="painel revelar">
+          <h3>Development</h3>
+          <ul class="chips">
+            <li class="chip chip--pendente">Add language</li>
+            <li class="chip chip--pendente">Add framework</li>
+            <li class="chip chip--pendente">Add tool</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /.cena -->
+
+    <!-- 04 · Selected projects: drifting gallery strip (tiles built from config.js) -->
+    <section id="projetos" class="secao-larga">
+      <div class="secao-cabeca secao-cabeca--centro">
+        <p class="num">04</p>
+        <h2 data-letras>Selected projects</h2>
+        <p class="galeria-dica">
+          <span class="dica-mouse">Hover a project to preview it. Use the arrow keys to move between projects.</span>
+          <span class="dica-toque">Tap a project to preview it.</span>
+        </p>
+      </div>
+      <div class="galeria" data-galeria>
+        <div class="galeria-janela">
+          <ul class="galeria-trilho" aria-label="Projects"></ul>
+        </div>
+        <div class="galeria-preview" aria-hidden="true">
+          <div class="galeria-preview-midia"></div>
+          <div class="galeria-preview-texto">
+            <p class="projeto-tipo"></p>
+            <p class="galeria-preview-titulo"></p>
+            <p class="galeria-preview-resumo"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Case studies — PENDING: fill with a real project -->
+    <section id="casos" class="secao">
+      <div class="secao-cabeca">
+        <p class="num">05</p>
+        <h2 data-letras>Project case studies</h2>
+      </div>
+      <article class="caso painel pendente revelar">
+        <header class="caso-cabeca">
+          <p class="projeto-tipo">Case study · Project type</p>
+          <h3>Project name</h3>
+          <p class="caso-papel">Your role · Timeframe · Tools used</p>
+        </header>
+        <div class="caso-etapas">
+          <div><h4>The problem</h4><p>What wasn't working, and for whom.</p></div>
+          <div><h4>The process</h4><p>Research, sketches, design decisions and how it was built.</p></div>
+          <div><h4>The result</h4><p>What changed after launch. Only include outcomes you can show.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 06 · Contact -->
+    <section id="contato" class="secao secao--contato">
+      <div class="divisor" aria-hidden="true"></div>
+      <div class="secao--duas">
+        <div class="painel revelar">
+          <p class="num">06</p>
+          <h2 data-letras>Let's talk about your project</h2>
+          <p data-linhas>Tell me what you're working on and where you're stuck. I'm in Toledo, Ohio and happy to work remotely.</p>
+          <ul class="links-grandes" data-links-grandes hidden></ul>
+        </div>
+
+        <form class="form painel revelar" novalidate>
+          <div class="campo">
+            <label for="f-nome">Name</label>
+            <input id="f-nome" name="name" autocomplete="name" required>
+            <p class="campo-erro">Please enter your name.</p>
+          </div>
+          <div class="campo">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+            <p class="campo-erro">Please enter a valid email address.</p>
+          </div>
+          <div class="campo">
+            <label for="f-msg">Project details</label>
+            <textarea id="f-msg" name="message" rows="5" required></textarea>
+            <p class="campo-erro">Please add a short message.</p>
+          </div>
+          <input class="mel" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn--cheio" type="submit">Send message</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-painel">
+      <span class="marca">
+        <img src="assets/logo-mark.svg" alt="" width="28" height="28">
+        <span class="marca-texto">Josh Alahira</span>
+      </span>
+      <span>Toledo, Ohio · © <span data-ano></span></span>
+    </div>
+  </footer>
+
+  <a class="whats-flutuante" data-whats hidden target="_blank" rel="noopener" aria-label="Message Josh on WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.2.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+  </a>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="particulas-dados.js"></script>
+  <script src="particulas.js"></script>
+  <script src="galeria.js"></script>
+</body>
+</html>
