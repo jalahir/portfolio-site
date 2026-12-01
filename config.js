@@ -9,7 +9,7 @@ window.SITE = {
   },
 
   contato: {
-    email: "", // address that receives contact-form messages (also shown as a contact link)
+    email: "joshuaalahira@gmail.com", // address that receives contact-form messages (also shown as a contact link)
     // Optional: Web3Forms key (https://web3forms.com). If empty, uses FormSubmit.
     web3formsChave: "",
     assunto: "New message from your portfolio site",
@@ -19,7 +19,7 @@ window.SITE = {
 
   social: [
     // { label: "LinkedIn", url: "https://www.linkedin.com/in/..." },
-    // { label: "GitHub",   url: "https://github.com/..." },
+    { label: "GitHub", url: "https://github.com/jalahir" },
     // { label: "Dribbble", url: "https://dribbble.com/..." },
   ],
 
@@ -27,6 +27,12 @@ window.SITE = {
       image: thumbnail (about 1200×900 works well); video: optional short muted clip
       that plays in the large preview; url: optional link to the live site or case study.  */
   projects: [
+    { title: "Symposium Archive Website", type: "Digital archive · 2020",
+      summary: "Back-end web pages, images and submission data for the SIGGRAPH/ISEA Symposium Archives.",
+      image: "", video: "", url: "" },
+    { title: "Data Analysis Projects", type: "M.S. coursework · 2024",
+      summary: "Python and SQL scripts to clean, query and visualize datasets with Pandas, NumPy and Matplotlib.",
+      image: "", video: "", url: "" },
     // { title: "Project name", type: "Website design", summary: "One sentence on what it is and who it was for.",
     //   image: "assets/img/projects/project-1.webp", video: "", url: "" },
   ],

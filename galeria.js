@@ -55,7 +55,9 @@
     return li;
   };
   itens.forEach((it, i) => trilho.append(criarTile(it, i, false)));
-  if (!estatico) itens.forEach((it, i) => trilho.append(criarTile(it, i, true)));
+  // Short lists need extra copies so the loop still fills wide screens.
+  const copias = Math.max(1, Math.ceil(12 / itens.length) - 1);
+  if (!estatico) for (let c = 0; c < copias; c++) itens.forEach((it, i) => trilho.append(criarTile(it, i, true)));
   const tilesReais = [...trilho.querySelectorAll("li:not([aria-hidden]) .tile")];
 
   /* Reveal (wipe-up) when the strip scrolls into view */
