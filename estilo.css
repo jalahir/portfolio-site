@@ -424,3 +424,6 @@ p + p { margin-top: 1em; }
   .js .galeria .tile-capa { clip-path: none; }
   .js .galeria .tile-capa > * { transform: none; }
 }
+
+/* Linked project cards look like the unlinked ones. */
+a.tile { text-decoration: none; }

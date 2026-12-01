@@ -27,6 +27,9 @@ window.SITE = {
       image: thumbnail (about 1200×900 works well); video: optional short muted clip
       that plays in the large preview; url: optional link to the live site or case study.  */
   projects: [
+    { title: "Lee Storage & Distribution", type: "Website concept · 2026",
+      summary: "Unofficial website concept for a Toledo warehousing company, with a scroll-driven film, plan builder and quote form.",
+      image: "assets/img/projects/lee-storage.webp", video: "", url: "https://jalahir.github.io/lee-storage/" },
     { title: "Symposium Archive Website", type: "Digital archive · 2020",
       summary: "Back-end web pages, images and submission data for the SIGGRAPH/ISEA Symposium Archives.",
       image: "", video: "", url: "" },
