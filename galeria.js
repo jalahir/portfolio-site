@@ -1,5 +1,6 @@
 /*  Project gallery strip
     - Thumbnails drift sideways in a loop; sweeping the mouse pushes the strip that way.
+    - Press and hold, then drag, to move the strip either way (mouse, pen or touch).
     - Resting on a thumbnail pauses the strip and opens a large preview (video if provided).
     - A quick sweep, leaving the strip, or scrolling the page closes it. Touch: tap to open.
     - Keyboard: Tab/arrow keys move between projects; focus opens the preview; Esc closes.  */
@@ -123,7 +124,7 @@
     if (!visivel) return;
     const dt = Math.min(48, ultimo ? t - ultimo : 16.7); ultimo = t;
     const f = dt / 16.7;
-    if (!pausado) x += dir * VEL * dt + momento * f;
+    if (!pausado && !arrasto) x += dir * VEL * dt + momento * f;
     momento *= Math.pow(0.92, f);
     if (metade > 0) { while (x <= -metade) x += metade; while (x > 0) x -= metade; }
     trilho.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
@@ -142,14 +143,73 @@
     pedir();
   }
 
+  /* Press and hold to drag. A press that barely moves is still a click. */
+  const LIMIAR = 6; // px before a press becomes a drag
+  let arrasto = null, pressao = null, ignorarClique = false, aposArrasto = false;
+  const mover = (dx) => {
+    if (estatico) janela.scrollLeft -= dx;
+    else x += dx; // drawn and wrapped in quadro()
+  };
+  janela.addEventListener("dragstart", (e) => e.preventDefault());
+  // Pressing with the mouse must not focus a card, since focus opens its preview.
+  janela.addEventListener("mousedown", (e) => { if (e.button === 0) e.preventDefault(); });
+  janela.addEventListener("pointerdown", (e) => {
+    ignorarClique = false;
+    if (!e.isPrimary || e.button !== 0) return;
+    if (estatico && e.pointerType === "touch") return; // native scrolling
+    clearTimeout(tRepouso);
+    momento = 0;
+    pressao = { id: e.pointerId, inicio: e.clientX, x: e.clientX, t: e.timeStamp, v: 0 };
+  });
+  janela.addEventListener("pointermove", (e) => {
+    if (!pressao || e.pointerId !== pressao.id) return;
+    if (!arrasto) {
+      if (Math.abs(e.clientX - pressao.inicio) < LIMIAR) return;
+      arrasto = pressao;
+      janela.setPointerCapture(e.pointerId);
+      if (raiz.contains(document.activeElement)) document.activeElement.blur();
+      fechar();
+      pausado = false;
+      raiz.classList.add("arrastando");
+    }
+    const dx = e.clientX - arrasto.x, dt = Math.max(1, e.timeStamp - arrasto.t);
+    mover(dx);
+    arrasto.v = arrasto.v * 0.6 + (dx / dt) * 0.4;
+    arrasto.x = e.clientX; arrasto.t = e.timeStamp;
+  });
+  const soltar = (e) => {
+    if (!pressao || e.pointerId !== pressao.id) return;
+    const a = arrasto;
+    pressao = arrasto = null;
+    if (!a) return;
+    raiz.classList.remove("arrastando");
+    ignorarClique = e.type === "pointerup";
+    aposArrasto = e.pointerType === "mouse";
+    // Glide on from the release speed; holding still first means no glide.
+    if (!estatico && e.type === "pointerup" && e.timeStamp - a.t < 80) {
+      momento = clamp(a.v * 16.7, -28, 28);
+      if (Math.abs(a.v) > 0.05) dir = a.v > 0 ? 1 : -1;
+    }
+  };
+  addEventListener("pointerup", soltar);
+  addEventListener("pointercancel", soltar);
+  // Runs before the card's own handler, so a drag never opens a link or preview.
+  janela.addEventListener("click", (e) => {
+    if (!ignorarClique) return;
+    ignorarClique = false;
+    if (!e.detail) return; // keyboard activation
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
   /* Mouse: sweep pushes the strip; rest opens the preview */
   let tRepouso = 0, ultimoMov = 0;
   janela.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || pressao) return;
     const agora = performance.now();
     const dt = Math.max(1, agora - (ultimoMov || agora - 16)); ultimoMov = agora;
     const velocidade = Math.abs(e.movementX) / dt; // px/ms
-    if (!estatico && Math.abs(e.movementX) > 1) {
+    // After a drag the strip stays where it was put until the mouse leaves it.
+    if (!estatico && !aposArrasto && Math.abs(e.movementX) > 1) {
       momento = clamp(momento + e.movementX * 0.22, -28, 28);
       dir = e.movementX > 0 ? 1 : -1;
     }
@@ -162,6 +222,7 @@
   });
   janela.addEventListener("pointerleave", (e) => {
     if (e.pointerType !== "mouse") return;
+    aposArrasto = false;
     clearTimeout(tRepouso); fechar(); pausado = false;
   });
 

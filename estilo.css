@@ -227,7 +227,9 @@ p + p { margin-top: 1em; }
 .dica-toque { display: none; }
 @media (hover: none) { .dica-mouse { display: none; } .dica-toque { display: inline; } }
 .galeria { position: relative; }
-.galeria-janela { overflow: hidden; padding: 6px 0; }
+.galeria-janela { overflow: hidden; padding: 6px 0; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.galeria.arrastando .galeria-janela, .galeria.arrastando .tile { cursor: grabbing; }
+.tile, .tile img { -webkit-user-drag: none; }
 .galeria-trilho { list-style: none; margin: 0; padding: 0 var(--gutter); display: flex; gap: 16px; width: max-content; will-change: transform; }
 .tile {
   display: block; width: clamp(230px, 24vw, 340px); padding: 0; text-align: left; cursor: pointer;
@@ -273,7 +275,8 @@ p + p { margin-top: 1em; }
 .galeria-preview-resumo { color: var(--texto-2); margin-top: 6px !important; }
 
 /* Static gallery (reduced motion): scrollable row */
-.galeria--estatica .galeria-janela { overflow-x: auto; scroll-snap-type: x mandatory; }
+.galeria--estatica .galeria-janela { overflow-x: auto; scroll-snap-type: x mandatory; touch-action: auto; }
+.galeria--estatica.arrastando .galeria-janela { scroll-snap-type: none; }
 .galeria--estatica .tile { scroll-snap-align: start; }
 
 /* Case study */
